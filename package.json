@@ -1,0 +1,21 @@
+{
+  "name": "popup-ecard",
+  "private": true,
+  "type": "module",
+  "description": "Virtual 3D pop-up e-cards. The deployable sites are the card1/ and card2/ folders; everything else is tooling.",
+  "scripts": {
+    "serve": "python3 -m http.server --directory card1 8080",
+    "assets": "python3 tools/build_assets.py",
+    "check": "node tools/check_kinematics.mjs",
+    "shots": "node tools/shoot.mjs",
+    "poster": "node tools/shoot.mjs --only cover,open --out tools/build/shots && python3 tools/make_poster.py",
+    "serve2": "python3 -m http.server --directory card2 8081",
+    "assets2": "python3 tools/build_assets.py --card card2",
+    "check2": "node tools/check_kinematics.mjs --card card2",
+    "shots2": "node tools/shoot.mjs --card card2",
+    "poster2": "node tools/shoot.mjs --card card2 --only cover,open && python3 tools/make_poster.py --card card2"
+  },
+  "devDependencies": {
+    "puppeteer-core": "24.43.1"
+  }
+}

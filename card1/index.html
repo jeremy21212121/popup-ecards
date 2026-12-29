@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="A pop-up Christmas card from Jeremy &amp; Kassia. Open it to watch the paper tree spring up and to read the notes inside.">
+  <meta name="theme-color" content="#0a1410">
+  <meta name="color-scheme" content="dark">
+  <title>Merry Christmas — a pop-up card from Jeremy &amp; Kassia</title>
+  <!-- Link previews show the closed cover. Most services want an absolute
+       address for og:image: once the card is hosted, put its full URL here. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Merry Christmas — a pop-up card from Jeremy &amp; Kassia">
+  <meta property="og:description" content="Open it to watch the paper tree spring up and to read the notes inside.">
+  <meta property="og:image" content="assets/preview.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E4A3C'/%3E%3Cpath d='M16 7l8.5 18h-17z' fill='%23F3ECD6'/%3E%3Ccircle cx='16' cy='7' r='2.6' fill='%23E8B020'/%3E%3C/svg%3E">
+  <script>
+    // Some hosts serve this page at its folder's address without the final
+    // slash and without redirecting. Relative addresses would then point one
+    // level too high, so give them the folder as their base.
+    if (!/(\/|\.html?)$/i.test(location.pathname)) {
+      var base = document.createElement('base');
+      base.href = location.pathname + '/';
+      document.head.appendChild(base);
+    }
+  </script>
+  <link rel="stylesheet" href="./css/card.css">
+  <noscript><style>#stage, .overlay { display: none; }</style></noscript>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body data-phase="loading">
+  <canvas id="stage" role="img" aria-label="A pop-up Christmas card. Opened, a paper Christmas tree stands up between two handwritten pages."></canvas>
+
+  <div class="overlay">
+    <p class="loading" role="status">Unwrapping your card…</p>
+
+    <button type="button" class="open-hint" data-action="open">
+      <span class="for-fine-pointer">Click to open</span>
+      <span class="for-coarse-pointer">Tap to open</span>
+    </button>
+
+    <div class="controls" role="group" aria-label="Card controls">
+      <div class="control-group">
+        <button type="button" data-action="view-overview" data-view="open" aria-pressed="false" aria-label="Whole card: show the open card and the pop-up">Whole card</button>
+        <button type="button" data-action="view-left" data-view="left" aria-pressed="false" aria-label="Left note: look closely at the left page">Left note</button>
+        <button type="button" data-action="view-right" data-view="right" aria-pressed="false" aria-label="Right note: look closely at the right page">Right note</button>
+        <button type="button" data-action="view-popup" data-view="closeup" aria-pressed="false" aria-label="Pop-up: look closely at the paper tree">Pop-up</button>
+      </div>
+      <div class="control-group">
+        <label class="fold">
+          <span>Fold</span>
+          <input type="range" min="0" max="100" step="1" value="0" aria-label="Fold: drag to close or open the card">
+        </label>
+        <button type="button" data-action="message" aria-haspopup="dialog" aria-label="Read the message as text">Read the message</button>
+        <button type="button" data-action="close" aria-label="Close card and return to the cover">Close card</button>
+      </div>
+    </div>
+
+    <p class="announcer" role="status" data-announce></p>
+
+    <div class="turn-hint" role="note">
+      <p>For the best view, turn your phone sideways or open this on a computer.</p>
+      <button type="button" data-action="dismiss-hint" aria-label="Dismiss this hint">×</button>
+    </div>
+  </div>
+
+  <dialog class="message" role="dialog" aria-labelledby="message-heading">
+    <div class="sheet">
+      <button type="button" class="sheet-close" data-action="message-close" aria-label="Close the message">×</button>
+      <h2 id="message-heading" class="message-heading"></h2>
+      <div class="notes"></div>
+    </div>
+  </dialog>
+
+  <!-- Shown by js/engine/fallback.js when the 3D card cannot be drawn. -->
+  <main class="fallback" hidden>
+    <p class="fallback-lead">This browser could not show the pop-up card in 3D, so here is what it says.</p>
+    <div class="sheet">
+      <h1 class="message-heading"></h1>
+      <div class="notes"></div>
+    </div>
+  </main>
+
+  <main class="notice" id="file-notice" hidden>
+    <div class="sheet">
+      <h1>This card needs its web address</h1>
+      <p>You have opened the card as a file on this computer, and browsers will not run it that way. Please open the link you were sent instead.</p>
+      <p class="small">Looking after the files yourself? Serve this folder with any web server, for example <code>python3 -m http.server</code>, and open the address it gives you.</p>
+    </div>
+  </main>
+
+  <main class="notice" id="load-notice" hidden>
+    <div class="sheet">
+      <h1>The card could not be loaded</h1>
+      <p>Please check your connection and reload the page.</p>
+    </div>
+  </main>
+
+  <noscript>
+    <main class="notice">
+      <div class="sheet">
+        <h1>This card needs JavaScript</h1>
+        <p>The pop-up card is drawn by a script. Please switch JavaScript on for this page and reload it.</p>
+      </div>
+    </main>
+  </noscript>
+
+  <script>
+    // A classic script on purpose: it runs even when the module scripts
+    // cannot, so it is the only code that can explain what went wrong.
+    if (location.protocol === 'file:') {
+      // Module scripts do not run from file://.
+      document.body.dataset.phase = 'notice';
+      document.getElementById('file-notice').hidden = false;
+    }
+    // One of the page's own scripts failed to load or to run before the card
+    // (or its fallback) could take over.
+    window.addEventListener('error', function () {
+      if (document.body.dataset.phase !== 'loading') return;
+      document.body.dataset.phase = 'notice';
+      document.getElementById('load-notice').hidden = false;
+    }, true);
+    // A stalled connection gives no error at all: after a while, say what to do.
+    setTimeout(function () {
+      if (document.body.dataset.phase !== 'loading') return;
+      document.querySelector('.loading').textContent = 'Still unwrapping… if nothing appears soon, please reload the page.';
+    }, 20000);
+  </script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

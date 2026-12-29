@@ -1,0 +1,490 @@
+/* Page chrome for the pop-up card. The card is the subject: the overlay stays
+   small, sits along the bottom edge, and fades when nobody is using it. */
+
+:root {
+  --cream: #F3ECD6;
+  --green: #1E4A3C;
+  --red: #C4202A;
+  --gold: #E8B020;
+  --glass: rgba(8, 18, 14, 0.8);
+  --hairline: rgba(243, 236, 214, 0.16);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --reveal: 0.7s;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+  color: var(--cream);
+  font-family: var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+button { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* --- stage ------------------------------------------------------------ */
+
+#stage {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  outline: none;
+  touch-action: none;
+  transition: opacity var(--reveal) ease;
+}
+
+body[data-phase="loading"] #stage { opacity: 0; }
+body[data-phase="closed"] #stage { cursor: pointer; }
+body[data-phase="open"] #stage { cursor: grab; }
+body[data-phase="open"] #stage:active { cursor: grabbing; }
+
+/* --- overlay ---------------------------------------------------------- */
+
+.overlay > * { position: fixed; z-index: 1; }
+
+.loading {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font: italic 1.3rem var(--serif);
+  letter-spacing: 0.02em;
+  opacity: 0;
+  /* Hidden outright once it has faded, so it is not left for screen readers. */
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--reveal) ease, visibility 0s linear var(--reveal);
+}
+
+body[data-phase="loading"] .loading {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--reveal) ease;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+/* Changes of state, spoken by screen readers and not shown. */
+.announcer {
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Two fingers on the interface must not zoom the page out from under the card. */
+.controls, .turn-hint, .open-hint { touch-action: none; }
+
+/* The landing prompt: text that is also the real "open" button. */
+.open-hint {
+  left: 50%;
+  bottom: max(1.25rem, 5vh, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+  padding: 0.5em 0.9em;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: italic clamp(1.15rem, 0.95rem + 0.9vw, 1.6rem) var(--serif);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.9);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+
+.open-hint::before, .open-hint::after {
+  content: "";
+  width: 2.2em;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold));
+}
+
+.open-hint::after { transform: scaleX(-1); }
+
+body[data-phase="closed"] .open-hint {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--reveal) ease;
+  animation: breathe 2.8s ease-in-out var(--reveal) infinite;
+}
+
+.for-coarse-pointer { display: none; }
+
+@media (pointer: coarse) {
+  .for-fine-pointer { display: none; }
+  .for-coarse-pointer { display: inline; }
+}
+
+@keyframes breathe {
+  50% { opacity: 0.55; }
+}
+
+/* Open-state controls: one quiet bar along the bottom edge. */
+.controls {
+  left: 50%;
+  bottom: max(0.875rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.25rem;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.3rem;
+  border: 1px solid var(--hairline);
+  border-radius: 1.5rem;
+  background: var(--glass);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+
+body[data-phase="open"] .controls {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s ease;
+}
+
+/* Idle: fade back, unless the pointer is on the bar or the keyboard is in it. */
+body[data-phase="open"][data-idle] .controls:not(:hover, :has(:focus-visible)) {
+  opacity: 0.7; /* still readable: touch screens have no hover to bring it back */
+  transition: opacity 1.2s ease;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.control-group + .control-group {
+  padding-left: 0.25rem;
+  border-left: 1px solid var(--hairline);
+}
+
+.controls button {
+  min-height: 2.25rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.controls button:hover { background: rgba(243, 236, 214, 0.1); }
+.controls button[aria-pressed="true"] { background: rgba(243, 236, 214, 0.16); }
+.controls [data-action="close"] { color: var(--gold); }
+
+.fold {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.6rem 0 0.8rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.fold input {
+  width: 6.5rem;
+  height: 2.25rem;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.fold input::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(243, 236, 214, 0.4);
+}
+
+.fold input::-moz-range-track {
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(243, 236, 214, 0.4);
+}
+
+.fold input::-webkit-slider-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-top: calc(1px - 0.4375rem);
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.fold input::-moz-range-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.fold input:focus-visible { outline-offset: -4px; border-radius: 999px; }
+
+/* Small portrait screens only; never over the card, which is centred below it. */
+.turn-hint {
+  top: max(0.625rem, env(safe-area-inset-top));
+  left: 0.75rem;
+  right: 0.75rem;
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.9rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.9rem;
+  background: var(--glass);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.turn-hint p { flex: 1; margin: 0; }
+
+.turn-hint button {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .turn-hint:not([hidden]) { display: flex; }
+  body[data-phase="loading"] .turn-hint { display: none; }
+
+  .controls button { padding: 0 0.7rem; }
+  .fold input { width: 5rem; }
+}
+
+/* Upright and too narrow for one row: the bar wraps into two, and the rule
+   between the groups would be left dangling at the start of the second. */
+@media (orientation: portrait) and (max-width: 820px) {
+  .control-group + .control-group { padding-left: 0; border-left: 0; }
+}
+
+/* A phone on its side has little height to give: keep the bar to one row. */
+@media (orientation: landscape) and (max-width: 860px) {
+  .controls button { padding: 0 0.5rem; font-size: 0.75rem; }
+  .fold { padding: 0 0.4rem; }
+  .fold span { display: none; }
+  .fold input { width: 4rem; }
+}
+
+/* The narrowest phones: the slider goes without its caption (it keeps its
+   accessible name) so that the second row still fits. */
+@media (max-width: 380px) {
+  .controls button { padding: 0 0.5rem; font-size: 0.75rem; }
+  .fold { padding: 0 0.4rem; }
+  .fold span { display: none; }
+  .fold input { width: 4rem; }
+}
+
+@media (pointer: coarse) {
+  .controls button, .fold input { min-height: 2.75rem; }
+  .turn-hint button, .sheet-close { width: 2.75rem; height: 2.75rem; }
+}
+
+@media (forced-colors: active) {
+  .controls { border-color: CanvasText; }
+  .controls button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -3px; }
+  .fold input::-webkit-slider-runnable-track { background: CanvasText; forced-color-adjust: none; }
+  .fold input::-moz-range-track { background: CanvasText; forced-color-adjust: none; }
+  .fold input::-webkit-slider-thumb { background: Highlight; forced-color-adjust: none; }
+  .fold input::-moz-range-thumb { background: Highlight; forced-color-adjust: none; }
+}
+
+/* Debug stills: nothing fades or pulses, and the overlay can be hidden
+   without changing the layout the camera is fitted to. */
+body[data-still] *, body[data-still] *::before, body[data-still] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+body[data-overlay="off"] .overlay { opacity: 0; pointer-events: none; }
+body[data-still] .controls { opacity: 1 !important; }
+
+/* --- paper sheets: message panel, fallback, notices ------------------- */
+
+.sheet {
+  position: relative;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid rgba(30, 74, 60, 0.4);
+  border-radius: 3px;
+  background: var(--cream);
+  color: #21382f;
+  /* A cream band and a green rule outside the edge, like the card's liner. */
+  outline: 0.5rem solid var(--cream);
+  box-shadow: 0 0 0 calc(0.5rem + 1px) var(--green), 0 24px 70px 0.5rem rgba(0, 0, 0, 0.6);
+}
+
+.sheet h1, .sheet h2 {
+  margin: 0 0 1.25rem;
+  color: var(--green);
+  font: italic 400 clamp(1.6rem, 1.3rem + 1.4vw, 2.1rem)/1.2 var(--serif);
+  text-align: center;
+}
+
+.sheet h1::after, .sheet h2::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 2px;
+  margin: 0.8rem auto 0;
+  background: var(--gold);
+}
+
+.sheet p { margin: 0 0 0.9em; font: 1.0625rem/1.6 var(--serif); }
+.sheet p:last-child { margin-bottom: 0; }
+.sheet .small { font-size: 0.9375rem; opacity: 0.85; }
+.sheet code { font-size: 0.9em; }
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1.75rem 2.5rem;
+}
+
+.note h2, .note h3 {
+  margin: 0 0 0.6rem;
+  color: var(--red);
+  font: 600 0.7rem/1.2 var(--sans);
+  letter-spacing: 0.16em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.note h2::after { content: none; }
+
+/* Sticky, so it stays in reach when a long message scrolls on a small
+   screen. The margins put it in the sheet's top right corner and take it
+   back out of the flow: --pad is the sheet's own padding. */
+.sheet-close {
+  --pad: clamp(1.5rem, 4vw, 2.5rem);
+  position: sticky;
+  top: 0.35rem;
+  z-index: 1;
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: calc(0.35rem - var(--pad)) calc(0.35rem - var(--pad)) calc(var(--pad) - 0.35rem - 2.5rem) auto;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--green);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .sheet-close { margin-bottom: calc(var(--pad) - 0.35rem - 2.75rem); }
+}
+
+.sheet-close:hover { background: #e2decb; }
+
+/* The gold focus ring is for dark ground; on the cream sheet it needs green. */
+.sheet :focus-visible { outline-color: var(--green); }
+
+dialog.message {
+  width: min(46rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  /* Room for the sheet's band and rule, which sit outside its box. */
+  padding: calc(0.5rem + 1px);
+  border: 0;
+  background: none;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+  overflow: auto;
+}
+
+/* The dialog scrolls, so it would clip the sheet's own drop shadow. */
+dialog.message .sheet { box-shadow: 0 0 0 calc(0.5rem + 1px) var(--green); }
+
+dialog.message::backdrop { background: rgba(3, 9, 7, 0.66); }
+dialog.message[open] { animation: rise 0.3s ease-out; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(0.75rem); }
+}
+
+.fallback, .notice {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 1.75rem;
+  padding: clamp(1.25rem, 5vw, 3rem) 1.25rem 3rem;
+  overflow: auto;
+  background: radial-gradient(circle at 50% 30%, #14271f, #060c0a 75%);
+}
+
+.fallback[hidden], .notice[hidden] { display: none; }
+.notice { align-content: center; }
+.fallback .sheet, .notice .sheet { width: min(46rem, 100%); }
+.notice .sheet { width: min(34rem, 100%); }
+
+.fallback-lead {
+  max-width: 34rem;
+  margin: 0;
+  font: italic 1.0625rem/1.5 var(--serif);
+  text-align: center;
+}
+
+.poster {
+  width: min(56rem, 100%);
+  height: auto;
+  border-radius: 4px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
+}
+
+body[data-phase="fallback"] #stage, body[data-phase="fallback"] .overlay,
+body[data-phase="notice"] #stage, body[data-phase="notice"] .overlay { display: none; }
+
+/* The fallback takes focus so the keyboard can scroll it; no ring for that. */
+.fallback:focus-visible { outline: none; }
+
+/* Fades stay (the stage cross-fades instead of moving); pulsing and sliding go. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+}

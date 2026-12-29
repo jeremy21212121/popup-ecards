@@ -1,0 +1,50 @@
+{
+  "units": "mm",
+  "page": {
+    "size": 150,
+    "thickness": 0.5,
+    "liner": { "insetOuter": 2.5, "insetFold": 1.1, "cornerRadius": 23.7 }
+  },
+  "disc": { "diameter": 105.56 },
+  "theta": { "minDeg": 3, "maxDeg": 180 },
+  "lattice": {
+    "comment": "m is the half-side of the square by which the sculpture is glued to the card (the gold band). Its left and right corners are the attachment points.",
+    "m": 20
+  },
+  "textures": {
+    "comment": "Drawing-canvas bounds for each slice texture, and the size of the placeholder shown while a texture is missing. The size on the card comes from assets/manifest.json.",
+    "tree":         { "sMin": -26, "sMax": 26, "hMin": 0, "hMax": 97, "pxPerMm": 12 },
+    "tree_small":   { "sMin": -7,  "sMax": 7,  "hMin": 0, "hMax": 33, "pxPerMm": 12 },
+    "fence":        { "sMin": -30, "sMax": 30, "hMin": 17, "hMax": 61, "pxPerMm": 12 },
+    "band":         { "sMin": -22.5, "sMax": 22.5, "hMin": 0, "hMax": 14, "pxPerMm": 12 },
+    "present_wall": { "sMin": -12, "sMax": 12, "hMin": 0, "hMax": 43, "pxPerMm": 12 },
+    "cardinal":     { "sMin": -9,  "sMax": 9,  "hMin": 0, "hMax": 27, "pxPerMm": 16 }
+  },
+  "slices": [
+    { "id": "band_front_right", "family": "A", "offset": -20, "texture": "band" },
+    { "id": "band_back_left",   "family": "A", "offset": 20,  "texture": "band", "flipS": true },
+    { "id": "band_front_left",  "family": "B", "offset": -20, "texture": "band", "flipS": true },
+    { "id": "band_back_right",  "family": "B", "offset": 20,  "texture": "band" },
+
+    { "id": "fence_front_right", "family": "A", "offset": -26.5, "texture": "fence" },
+    { "id": "fence_back_left",   "family": "A", "offset": 26.5,  "texture": "fence", "flipS": true },
+    { "id": "fence_front_left",  "family": "B", "offset": -26.5, "texture": "fence", "flipS": true },
+    { "id": "fence_back_right",  "family": "B", "offset": 26.5,  "texture": "fence" },
+
+    { "id": "tree_a", "family": "A", "offset": 0, "texture": "tree" },
+    { "id": "tree_b", "family": "B", "offset": 0, "texture": "tree", "flipS": true,
+      "children": [
+        { "id": "cardinal", "texture": "cardinal", "s": 13.4, "h": 80, "normalOffset": 0.3 }
+      ] },
+
+    { "id": "present_a_front", "family": "A", "offset": -10.98, "texture": "present_wall" },
+    { "id": "present_a_back",  "family": "A", "offset": 10.98,  "texture": "present_wall", "flipS": true },
+    { "id": "present_b_front", "family": "B", "offset": -10.98, "texture": "present_wall", "flipS": true },
+    { "id": "present_b_back",  "family": "B", "offset": 10.98,  "texture": "present_wall" },
+
+    { "id": "small_tree_front_left",  "family": "A", "offset": 0, "sShift": -36.5, "texture": "tree_small" },
+    { "id": "small_tree_back_right",  "family": "A", "offset": 0, "sShift": 36.5, "texture": "tree_small", "flipS": true },
+    { "id": "small_tree_back_left",   "family": "B", "offset": 0, "sShift": -36.5, "texture": "tree_small" },
+    { "id": "small_tree_front_right", "family": "B", "offset": 0, "sShift": 36.5, "texture": "tree_small", "flipS": true }
+  ]
+}

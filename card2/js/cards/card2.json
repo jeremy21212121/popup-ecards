@@ -1,0 +1,42 @@
+{
+  "units": "mm",
+  "page": { "width": 127, "height": 178, "thickness": 0.5 },
+  "theta": { "minDeg": 3, "maxDeg": 180 },
+  "lattice": {
+    "comment": "m is the half-side of the picket-fence square. Its left and right corners are glued to the pages.",
+    "m": 30
+  },
+  "textures": {
+    "comment": "Drawing-canvas bounds for each slice texture, and the size of the placeholder shown while a texture is missing. The size on the card comes from assets/manifest.json.",
+    "fence":       { "sMin": -33, "sMax": 33, "hMin": 0, "hMax": 22, "pxPerMm": 12 },
+    "tree_0":      { "sMin": -27, "sMax": 27, "hMin": 0, "hMax": 84, "pxPerMm": 12 },
+    "tree_1":      { "sMin": -25, "sMax": 25, "hMin": 0, "hMax": 64, "pxPerMm": 12 },
+    "tree_2":      { "sMin": -21, "sMax": 21, "hMin": 0, "hMax": 42, "pxPerMm": 12 },
+    "santa":       { "sMin": -31, "sMax": 23, "hMin": 0, "hMax": 62, "pxPerMm": 14 },
+    "deer":        { "sMin": -19, "sMax": 19, "hMin": 0, "hMax": 60, "pxPerMm": 14 },
+    "penguin":     { "sMin": -13, "sMax": 13, "hMin": 0, "hMax": 46, "pxPerMm": 14 },
+    "gingerbread": { "sMin": -12, "sMax": 12, "hMin": 0, "hMax": 42, "pxPerMm": 14 }
+  },
+  "slices": [
+    { "id": "fence_front_right", "family": "A", "offset": -30, "texture": "fence" },
+    { "id": "fence_back_left",   "family": "A", "offset": 30,  "texture": "fence", "flipS": true },
+    { "id": "fence_front_left",  "family": "B", "offset": -30, "texture": "fence", "flipS": true },
+    { "id": "fence_back_right",  "family": "B", "offset": 30,  "texture": "fence" },
+
+    { "id": "tree_a0",  "family": "A", "offset": 0,   "texture": "tree_0" },
+    { "id": "tree_b0",  "family": "B", "offset": 0,   "texture": "tree_0", "flipS": true },
+    { "id": "tree_a1n", "family": "A", "offset": -8,  "texture": "tree_1" },
+    { "id": "tree_a1p", "family": "A", "offset": 8,   "texture": "tree_1", "flipS": true },
+    { "id": "tree_b1n", "family": "B", "offset": -8,  "texture": "tree_1", "flipS": true },
+    { "id": "tree_b1p", "family": "B", "offset": 8,   "texture": "tree_1" },
+    { "id": "tree_a2n", "family": "A", "offset": -16, "texture": "tree_2", "flipS": true },
+    { "id": "tree_a2p", "family": "A", "offset": 16,  "texture": "tree_2" },
+    { "id": "tree_b2n", "family": "B", "offset": -16, "texture": "tree_2" },
+    { "id": "tree_b2p", "family": "B", "offset": 16,  "texture": "tree_2", "flipS": true },
+
+    { "id": "santa",       "family": "B", "offset": -32.5, "sShift": -10, "texture": "santa",       "flipS": true },
+    { "id": "deer",        "family": "A", "offset": -32.5, "sShift": 8,   "texture": "deer" },
+    { "id": "penguin",     "family": "B", "offset": 32.5,  "sShift": 10,  "texture": "penguin",     "flipS": true },
+    { "id": "gingerbread", "family": "A", "offset": 32.5,  "sShift": -2,  "texture": "gingerbread", "flipS": true }
+  ]
+}

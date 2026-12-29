@@ -1,0 +1,7 @@
+node_modules/
+__pycache__/
+tools/build/
+
+# Source photos of the physical cards stay local (the tools read them from here)
+/IMG_*.jpg
+/card1_*.jpg
